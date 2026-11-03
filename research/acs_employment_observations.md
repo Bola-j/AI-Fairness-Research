@@ -1,0 +1,11 @@
+﻿# ACS Employment 2018 descriptive observations
+
+These are weighted/unweighted descriptive patterns for `ESR == 1`, not causal estimates or conclusions about discrimination. The all-record benchmark includes people of every age and maps all ESR values except 1 to zero.
+
+1. **Target scope:** 1,468,287 of 3,214,539 records are positive (45.68% unweighted; 47.01% weighted). The 571,858 blank ESR records are all under 16 and map to zero. In the AGEP >= 16 descriptive subset (n=2,642,681), the weighted rate is 58.65% (90% SDR MOE 0.059 points). Age eligibility changes the denominator and target prevalence; this is not an age effect.
+2. **Race and sex summaries shift with scope:** All-age race rates range 33.70% (Alaska Native alone, n=2,062) to 51.00% (Asian alone, n=174,253); age-16+ rates range 46.87% (n=1,462) to 63.28% (n=91,041). All-age female/male rates are 43.88%/50.23%; at age 16+ they are 54.24%/63.29%. Age mix and other demographic composition remain unadjusted.
+3. **Intersectional cells retain substantial variation:** All-age weighted rates are 55.66% for Asian-alone men (n=81,885) and 46.81% for Asian-alone women (n=92,368); for Two-or-More-Races men/women they are 36.34%/35.15% (n=49,955/50,574). These summaries are not within-age comparisons.
+4. **Education records require age scope:** There are 95,147 blank SCHL values, all under age three, and no literal dictionary `bb` values. The missing/not-applicable records have zero ESR==1 positives. Among people age 16+, weighted rates range 28.59% for Grade 10 (n=70,118) to 73.92% for professional degree beyond bachelor's (n=53,833). Age, labor-force participation and other characteristics are uncontrolled.
+5. **Geographic and disability variation:** All-age state rates range from 40.30% in West Virginia (n=18,066) to 53.37% in DC (n=5,740); age-16+ rates range from 48.94% in West Virginia (n=15,241) to 65.61% in North Dakota (n=6,390). All-age disability rates are 20.30% with disability (n=471,042) and 51.01% without (n=2,743,497). Local conditions, age and population composition are untested alternatives.
+
+Possible fairness-research relevance is to specify label scope and age eligibility before choosing comparisons, then test whether descriptive differences persist under justified stratification. These calculations do not establish bias, harm, or policy conclusions.
