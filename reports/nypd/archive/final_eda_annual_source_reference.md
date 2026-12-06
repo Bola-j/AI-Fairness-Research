@@ -53,4 +53,4 @@ These records cover documented police stops, not the NYC population or every pos
 - How do stop representation and outcome rates compare with appropriate population exposure and police deployment data?
 - Are stop-ground and encounter fields defined and recorded comparably enough to support a later contextual analysis?
 
-The executed notebook contains the underlying calculations and figures: [NYPD EDA](../../notebooks/nypd/04_eda.ipynb).
+The all-source calculations and figures are in Part I of the [unified NYPD EDA notebook](../../../notebooks/nypd/04_eda.ipynb).

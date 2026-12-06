@@ -1,0 +1,241 @@
+NYPD CLEANING REVIEW FOR RESEARCH ASSISTANT
+
+I am preparing exploratory data analysis (EDA) of NYPD Stop, Question and Frisk records from 2003 through 2006. Please help me decide which fields matter to our research, what their blank values mean, and which interpretations need more source verification.
+
+Official NYPD data and annual file specifications:
+https://www.nyc.gov/site/nypd/stats/reports-analysis/stopfrisk.page
+
+1. DATASET SHAPES AND STATUS
+
+- Combined raw union: 1,379,056 records x 123 columns. This exists. It has 122 distinct source field names plus source_year.
+- Full cleaned export (nypd_cleaned_all): 1,379,056 x 251. This exists and retains source fields plus cleaning and review fields.
+- Current nypd_complete_demographics export: 1,245,007 x 224. This exists. The blank counts below were calculated from this saved CSV.
+- Revised nypd_complete_demographics export: projected 1,245,007 x 143. This is only a plan; it has not been generated. The projected row count assumes the current cohort rule stays unchanged.
+
+One record represents a documented stop, not necessarily a unique person. The current compact cohort requires documented race, recorded sex F or M, usable analysis age 1-120, documented build, and Y/N values for frisk, search, arrest, summons and contraband. These are selection rules; they do not mean the original files were complete.
+
+The planned stop_record_id combines source year and source CSV row number. The revised compact file would omit the separate source_year, source_row_number, and raw year columns; the source year can be recovered from the ID. stop_year is different: it comes from the recorded stop date and may disagree with source year.
+
+For the agreed spelling differences, cleaning would combine values from the same record into a canonical column. It would keep generated labels instead of parallel source codes in the compact output, subject to checking that an unmapped nonblank code is not lost. The full cleaned export retains original source values. No value is borrowed from another stop or another year to fill a blank.
+
+2. BLANK RECORDS: DECISIONS NEEDED FIRST
+
+Please review EACH field below and advise whether to (a) retain it in the main EDA, (b) leave its blanks unresolved, (c) derive a value only where an official, defensible same-record rule exists, or (d) exclude it from a particular analysis while retaining the source. Please also say whether the blank means not applicable, an unavailable annual field, or an unresolved recording gap. Do not automatically fill a blank with No or zero. The denominator for every percentage is 1,245,007 records in the current complete-demographics cohort.
+
+HIGH BLANK COVERAGE (more than 50%)
+- rescode | 1,244,821 blank | 99.99% | Stop-location resident code. Only 186 records are populated. Is it usable or important?
+- arstoffn | 1,184,346 | 95.13% | Offense for arrest. Is blank expected when no arrest, and how should arrest-Yes blanks be handled?
+- sumoffen | 1,169,922 | 93.97% | Offense for summons. Is blank expected when no summons, and how should summons-Yes blanks be handled?
+- linecm | 1,159,179 | 93.11% | Count of additional detail lines. Absent from 2006 source; assess earlier years.
+- post | 1,100,128 | 88.36% | Stop-location post. Assess by-year coverage.
+- beat | 1,037,047 | 83.30% | Stop-location beat. Assess by-year coverage.
+- wepfound | 760,579 | 61.09% | 2006-only field apparently concerning weapon finding; exact local workbook match unverified. Do not infer values for earlier years.
+- xcoord | 746,095 | 59.93% | Original X coordinate. Entirely blank in 2003 and 2005.
+- ycoord | 746,095 | 59.93% | Original Y coordinate. Entirely blank in 2003 and 2005.
+- xcoord_numeric | 746,095 | 59.93% | Numeric X parse. Geographic validity not established.
+- ycoord_numeric | 746,095 | 59.93% | Numeric Y parse. Geographic validity not established.
+- sector | 735,078 | 59.04% | Stop-location sector. Assess by-year coverage.
+- addrpct | 674,759 | 54.20% | Stop-location address precinct after planned 2006 spelling combination. Not automatically the same as stop precinct pct.
+- dettypcm | 674,751 | 54.20% | Details-type code after planned 2006 spelling combination. Assess by-year coverage.
+- detailcm | 674,751 | 54.20% | Crime-code detail/description after planned 2006 combination. Assess by-year coverage.
+- city | 674,743 | 54.20% | Stop-location city. Assess by-year coverage.
+
+LOWER BLANK COVERAGE
+- recstat | 127,130 blank | 10.21% | Record status; inspected workbooks have no usable labels for its observed codes. Mostly blank in 2003. Should this be analyzed at all?
+- revcmd | 101,517 | 8.15% | Reviewing officer's command. Assess importance and meaning of blanks.
+- repcmd | 93,905 | 7.54% | Reporting officer's command. Assess importance and meaning of blanks.
+- inout_label | 21,475 | 1.72% | Inside/outside location label. Distinguish blank source from unmapped nonblank code before dropping the source column.
+- typeofid_label | 12,287 | 0.99% | Identification-type label. Make the same source-versus-unmapped check.
+- othpers_label | 10,831 | 0.87% | Whether other people were stopped/questioned/frisked. Blank must not mean No without documentation.
+- perobs | 10,044 | 0.81% | Original observation period. Blanks occur in 2006; do not substitute zero.
+- perobs_numeric | 10,044 | 0.81% | Numeric observation period derived from perobs; keep missing when unavailable.
+- crimsusp | 2,383 | 0.19% | Recorded crime suspected; do not invent a crime description.
+- normalized_time | 1,987 | 0.16% | Parsed time unavailable because source is blank, invalid, or ambiguous.
+- normalized_timestamp | 1,987 | 0.16% | Derived date-time unavailable if a usable date or time is absent.
+- stop_hour | 1,987 | 0.16% | Derived hour unavailable if normalized time is absent.
+- timestop | 1,507 | 0.12% | Original stop time blank; retain time_status to separate other unusable values.
+- precinct_normalized | 1,149 | 0.09% | Includes 2 blank precincts plus 1,147 undocumented 999 codes. Keep precinct_status.
+- addrtyp | 52 | less than 0.01% | Stop-address type; leave unresolved unless documentation supports a value.
+- pct | 2 | less than 0.01% | Original stop precinct; do not infer from address precinct.
+- ser_num | 2 | less than 0.01% | UF-250 serial number; planned stop_record_id does not depend on it.
+- datestop | 2 | less than 0.01% | Original date; do not infer from source year.
+- perstop | 2 | less than 0.01% | Original stop period; do not substitute zero.
+- normalized_stop_date | 2 | less than 0.01% | Derived parsed date remains missing when source date is missing.
+- perstop_numeric | 2 | less than 0.01% | Numeric stop period remains missing when source is missing.
+- stop_year | 2 | less than 0.01% | Year derived from parsed stop date, distinct from source year in ID.
+- stop_month | 2 | less than 0.01% | Month derived from parsed stop date.
+- stop_day_of_week | 2 | less than 0.01% | Weekday derived from parsed stop date.
+
+OFFENSE FIELDS NEED SPECIAL REVIEW
+- 4,644 arrest-Yes records have blank arstoffn; 830 arrest-No records have nonblank arstoffn.
+- 4,222 summons-Yes records have blank sumoffen; 540 summons-No records have nonblank sumoffen.
+These are observed combinations, not corrections. Please advise how to describe them without changing source values.
+
+OTHER FIELDS
+The other 88 planned non-demographic columns have zero empty/whitespace-only values in this selected cohort. A populated label can still mean Not Listed; valid outcome labels are also required by this cohort's selection rule. Zero empty cells does not prove that every value is informative.
+
+3. NORMALIZATIONS AND DERIVATIONS ALREADY PRESENT
+
+- Codes and labels: Annual NYPD workbook labels were used for race, recorded sex, build, five outcomes, and recorded reason/action fields. A label decodes a source code; it is not a newly observed event.
+- Age: A finite, nonzero recorded age is normally used. Only where recorded age is blank or zero, a candidate age is calculated from that same record's date of birth and stop date when the dates pass the notebook's checks. analysis_age_source records whether the age was recorded or calculated. An unusual nonzero recorded age is not replaced using dates.
+- Dates and times: Year-specific date formats and usable times were parsed. Status columns distinguish blank, invalid, inferred, and source-year-mismatched values. Unresolved times were not invented.
+- Location: Precinct codes were checked against each annual workbook. Coordinates were parsed as finite numbers, but geographic accuracy was not validated.
+- 2006 spellings: Agreed name pairs were mapped into canonical columns. Entirely absent annual fields were not filled from other years.
+- Missing values: There was no general conversion of blank to No, zero, or a demographic category.
+
+4. MEANING OF EVERY PLANNED OUTPUT COLUMN
+
+Fields described as "recorded" reflect what is in the NYPD files, not independent verification of what happened.
+
+IDENTITY AND SOURCE FIELDS
+- stop_record_id: planned ID containing source year and source CSV row number; identifies a record, not a person.
+- ser_num: UF-250 form serial number.
+- recstat: record status; the inspected workbooks provide no usable value labels for its observed codes.
+- repcmd: reporting officer's command.
+- revcmd: reviewing officer's command.
+- pct: recorded precinct of stop.
+- datestop: recorded stop date.
+- timestop: recorded stop time.
+- perobs: recorded period of observation.
+- perstop: recorded period of stop.
+- crimsusp: recorded crime suspected.
+- arstoffn: recorded offense associated with an arrest.
+- sumoffen: recorded offense associated with a summons.
+- age: original recorded age, distinct from analysis_age.
+- addrtyp: stop-location address type.
+- rescode: stop-location resident code.
+- city: stop-location city.
+- addrpct: stop-location address precinct; not automatically the same as pct. Its agreed 2006 spelling will be combined.
+- sector: stop-location sector.
+- beat: stop-location beat.
+- post: stop-location post.
+- xcoord: original X coordinate.
+- ycoord: original Y coordinate.
+- dettypcm: details-type code; agreed 2006 spelling will be combined.
+- linecm: count of additional detail lines in the file specification.
+- detailcm: crime-code detail/description; agreed 2006 spelling will be combined and the duplicate 2006 detail field omitted.
+- wepfound: 2006-only source field apparently concerning a weapon finding; its exact match in the local 2006 workbook remains unverified.
+
+DEMOGRAPHIC LABELS AND REVIEW
+- race_code_normalized: trimmed, uppercase race code.
+- race_label: race label from the relevant annual codebook.
+- race_status: whether race is documented, unknown, not listed, blank, or undocumented.
+- recorded_sex_code_normalized: trimmed, uppercase recorded-sex code.
+- recorded_sex_label: label for recorded sex; this does not measure gender identity.
+- recorded_sex_status: whether the recorded-sex code is documented, unknown, not listed, blank, or undocumented.
+- build_label: build label from the relevant annual codebook.
+- build_status: status of the recorded build code.
+- analysis_age: age used for analysis, from recorded age or an eligible same-record date calculation.
+- analysis_age_source: identifies the source of analysis_age.
+- age_status: eligibility/review status for analysis_age.
+- age_needs_review: flags analysis age below 10 or above 100; it does not itself remove a record.
+- dob_review_status: review result for date of birth used in age checks.
+- age_date_comparison: whether recorded age and a comparable date-calculated age match, differ, or cannot be compared.
+
+PARSED DATE AND TIME
+- normalized_stop_date: parsed stop date.
+- stop_date_status: blank, unparseable, valid, or mismatched against source year.
+- stop_date_padded: whether a seven-digit stop date was interpreted with a leading zero.
+- normalized_time: parsed stop time when usable.
+- time_status: valid, inferred, blank, invalid, or malformed time.
+- normalized_timestamp: usable parsed date plus time; no timezone is asserted.
+- stop_year: year derived from parsed stop date; may differ from source year inside stop_record_id.
+- stop_month: month derived from parsed stop date.
+- stop_day_of_week: weekday derived from parsed stop date.
+- stop_hour: hour derived from normalized time.
+
+RECORDED OUTCOMES (each _label decodes source Y/N; each _status records code validity)
+- frisked_label / frisked_status: whether the person was recorded as frisked.
+- searched_label / searched_status: whether the person was recorded as searched.
+- arstmade_label / arstmade_status: whether an arrest was recorded.
+- sumissue_label / sumissue_status: whether a summons was recorded.
+- contrabn_label / contrabn_status: whether contraband was recorded as found.
+
+OTHER GENERATED LABELS (these decode recorded fields, not independently verified events)
+- explnstp_label: whether the officer explained the reason for the stop.
+- pf_hands_label: recorded physical force using hands.
+- pf_wall_label: person recorded as placed against a wall.
+- pf_grnd_label: person recorded as placed on the ground.
+- pf_drwep_label: officer recorded as drawing a weapon.
+- pf_ptwep_label: officer recorded as pointing a weapon.
+- pf_baton_label: recorded baton use.
+- pf_hcuff_label: recorded handcuff use.
+- pf_pepsp_label: recorded pepper-spray use.
+- pf_other_label: other recorded physical-force category.
+- pistol_label: pistol recorded as found.
+- riflshot_label: rifle or shotgun recorded as found.
+- asltweap_label: assault weapon recorded as found.
+- knifcuti_label: knife or cutting instrument recorded as found.
+- machgun_label: machine gun recorded as found.
+- othrweap_label: another type of weapon recorded as found.
+- ac_rept_label: additional circumstance, report by victim/witness/officer.
+- ac_inves_label: additional circumstance, ongoing investigation.
+- ac_proxm_label: additional circumstance, proximity to offense scene.
+- ac_evasv_label: additional circumstance, evasive response to questioning.
+- ac_assoc_label: additional circumstance, association with known criminals.
+- ac_cgdir_label: additional circumstance, changing direction on seeing an officer.
+- ac_incid_label: additional circumstance, area has high crime incidence.
+- ac_time_label: additional circumstance, time of day fits crime incidence.
+- ac_stsnd_label: additional circumstance, sights or sounds of criminal activity.
+- ac_other_label: other additional circumstance.
+- rf_vcrim_label: recorded frisk reason, violent crime suspected.
+- rf_othsw_label: recorded frisk reason, other suspicion of weapons.
+- rf_attir_label: recorded frisk reason, attire considered inappropriate for season.
+- rf_vcact_label: recorded frisk reason, actions associated with violent crime.
+- rf_rfcmp_label: recorded frisk reason, refusal to comply with officer directions.
+- rf_verbl_label: recorded frisk reason, verbal threats.
+- rf_knowl_label: recorded frisk reason, knowledge of prior criminal behavior.
+- rf_furt_label: recorded frisk reason, furtive movements.
+- rf_bulg_label: recorded frisk reason, suspicious bulge.
+- cs_objcs_label: recorded stop reason, carrying a suspicious object.
+- cs_descr_label: recorded stop reason, matching a relevant description.
+- cs_casng_label: recorded stop reason, casing a victim or location.
+- cs_lkout_label: recorded stop reason, acting as a lookout.
+- cs_cloth_label: recorded stop reason, clothes commonly used in a crime.
+- cs_drgtr_label: recorded stop reason, actions indicative of a drug transaction.
+- cs_furtv_label: recorded stop reason, furtive movements.
+- cs_vcrim_label: recorded stop reason, actions associated with violent crime.
+- cs_bulge_label: recorded stop reason, suspicious bulge.
+- cs_other_label: other recorded stop reason.
+- sb_hdobj_label: recorded basis of search, hard object.
+- sb_outln_label: recorded basis of search, outline of a weapon.
+- sb_admis_label: recorded basis of search, admission by the person stopped.
+- sb_other_label: other recorded basis of search.
+- inout_label: inside or outside stop location.
+- trhsloc_label: housing/transit authority location category.
+- typeofid_label: type of identification of the stopped person.
+- othpers_label: whether other people were stopped, questioned, or frisked.
+- adtlrept_label: whether additional reports were prepared.
+- radio_label: whether there was a radio run.
+
+REMAINING STATUSES, DURATIONS, AND LOCATION VALUES
+- inout_status: validity/status of the source inside/outside code.
+- trhsloc_status: validity/status of the housing/transit location code.
+- typeofid_status: validity/status of the identification-type code.
+- othpers_status: validity/status of the other-persons code.
+- adtlrept_status: validity/status of the additional-reports code.
+- radio_status: validity/status of the radio-run code.
+- precinct_status: documented, blank, or undocumented precinct status.
+- coordinate_pair_status: whether both coordinates parsed as numbers; numeric does not mean geographically verified.
+- perobs_numeric: numeric parse of observation duration.
+- perstop_numeric: numeric parse of stop duration.
+- perobs_blank / perstop_blank: source duration is blank.
+- perobs_unparseable / perstop_unparseable: source duration cannot be parsed as a finite number.
+- perobs_negative / perstop_negative: parsed duration is negative.
+- perobs_zero / perstop_zero: parsed duration equals zero.
+- perobs_fractional / perstop_fractional: parsed duration has a fractional part.
+- perobs_is_999 / perstop_is_999: parsed duration equals 999; its meaning has not been assumed.
+- perobs_over_120 / perstop_over_120: parsed duration exceeds the notebook's review threshold of 120.
+- precinct_normalized: numeric precinct only when listed in that year's workbook.
+- xcoord_numeric: finite numeric parse of X coordinate, without geographic validation.
+- ycoord_numeric: finite numeric parse of Y coordinate, without geographic validation.
+
+5. DECISIONS I NEED FROM YOU
+
+1. Which fields matter to our NYPD research questions, including fields useful only for one year or a conditional subgroup?
+2. Which blanks are documented as not applicable, which reflect year-specific unavailability, and which must remain unresolved?
+3. How should we describe the arrest/summons offense disagreements without silently changing either field?
+4. Are the planned 2006 spelling matches and the meaning of wepfound supported by the documentation for this exact release?
+5. Which fields should receive EDA coverage tables or focused follow-up analysis? Please distinguish this from removing a field during cleaning.
+
+For now, I plan to preserve source data, leave unresolved values blank, and document each decision. The revised 143-column export has not been generated.
