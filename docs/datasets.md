@@ -19,3 +19,12 @@ The archives and extracted files are local inputs under `data/raw/` and are excl
 The official 2018 ACS PUMS data dictionary used by the employment notebook is retained at `docs/reference/acs_employment/PUMS_Data_Dictionary_2018.csv`.
 
 The original NYPD 2005 and 2006 downloads were truncated. Their damaged copies remain in `data/raw/nypd/quarantine/`; complete copies from the official links above are used. NYPD 2006 has changed field names, so review its codebook before combining years. The supplemental 2019 specification workbook is documentation, not an additional dataset.
+# NYPD split assignments
+
+The NYPD split notebook (`notebooks/nypd/05_splits.ipynb`) uses the existing 1,208,204-record complete core from cleaning run `run_20261129_132430_510450`. It assigns the full dataset first, targeting 80% train, 10% development and 10% test, stratified by recorded race, sex and joint frisk/arrest outcome (frisk digit first).
+
+Every one of the 56 observed strata is represented in each full role. Whole-record allocations may deviate from 80/10/10 for small strata. The pilot targets 25% within each full role. It reserves one record per stratum per role, then randomly fills the remaining places. Pilot records retain their full role. The reported run used seed 42 and contains 302,051 pilot records.
+
+All records and original labels are retained in the full study. Small strata may have higher pilot sampling fractions, so pilot results may differ from the full distribution. Report group counts with fairness estimates and discuss uncertainty for small groups. The pilot checks the workflow; the full run is the main analysis. Keep test results sealed during model selection.
+
+The notebook saves `data/splits/full_split_ids.csv`, `data/splits/pilot_split_ids.csv` and `data/splits/split_manifest.json`. Later notebooks should join assignments using `stop_record_id` and reuse the same roles across model comparisons.
